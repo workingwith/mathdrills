@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Math Buddy — Daily Drills</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F1EFFB; --card:#FFFFFF; --ink:#332F4A; --muted:#817E97;
+    --primary:#6B5DD3; --primary-d:#5847BE; --primary-soft:#EBE7FB;
+    --gold:#FFB020; --gold-soft:#FFF3DC;
+    --mint:#31C295; --mint-soft:#E1F7EF;
+    --coral:#FF8A6B; --coral-soft:#FFEBE3;
+    --line:#EAE7F5;
+    --shadow:0 10px 30px rgba(70,55,150,.10);
+    --shadow-sm:0 4px 14px rgba(70,55,150,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Nunito',system-ui,sans-serif; color:var(--ink);
+    background:radial-gradient(120% 80% at 50% -10%, #F7EEFF 0%, var(--bg) 55%) fixed;
+    min-height:100vh; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:560px; margin:0 auto; padding:20px 16px 48px}
+  h1,h2,h3,.display{font-family:'Baloo 2',cursive}
+  .display{font-weight:700}
+  button{font-family:inherit; cursor:pointer; border:none; background:none}
+  .card{background:var(--card); border-radius:22px; box-shadow:var(--shadow); border:1px solid var(--line)}
+
+  /* Header */
+  .topbar{display:flex; align-items:center; gap:12px; margin-bottom:16px}
+  .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(140deg,var(--primary),#8b7ef0);
+    display:grid;place-items:center;font-size:24px;box-shadow:var(--shadow-sm)}
+  .brand{font-family:'Baloo 2';font-weight:700;font-size:1.35rem;line-height:1}
+  .brand small{display:block;font-family:'Nunito';font-weight:600;color:var(--muted);font-size:.72rem;letter-spacing:.02em}
+
+  /* Stats */
+  .stats{display:flex; gap:10px; margin:14px 0}
+  .stat{flex:1; padding:14px 12px; text-align:center; border-radius:18px; background:var(--card);
+    box-shadow:var(--shadow-sm); border:1px solid var(--line)}
+  .stat .big{font-family:'Baloo 2';font-weight:700;font-size:1.5rem;line-height:1}
+  .stat .lab{font-size:.72rem;color:var(--muted);font-weight:700;letter-spacing:.03em;text-transform:uppercase;margin-top:4px}
+  .stickers{margin-top:2px;font-size:1.35rem;min-height:1.6em;letter-spacing:2px}
+  .stickers .locked{filter:grayscale(1);opacity:.28}
+
+  .greeting{padding:20px; margin-bottom:16px}
+  .greeting h2{margin:0 0 4px;font-size:1.5rem}
+  .greeting p{margin:0;color:var(--muted);font-weight:600;font-size:.95rem}
+
+  .field{margin-top:14px}
+  label.f{display:block;font-weight:800;font-size:.82rem;color:var(--muted);margin-bottom:6px;letter-spacing:.02em}
+  input.name, select.stage{
+    width:100%; padding:12px 14px; font-family:inherit; font-size:1rem; font-weight:700; color:var(--ink);
+    border:2px solid var(--line); border-radius:14px; background:#fff; outline:none;
+  }
+  input.name:focus, select.stage:focus{border-color:var(--primary)}
+
+  .cta{
+    width:100%; margin-top:16px; padding:18px; border-radius:18px; color:#fff; font-family:'Baloo 2';
+    font-weight:700; font-size:1.2rem; background:linear-gradient(140deg,var(--primary),var(--primary-d));
+    box-shadow:0 12px 26px rgba(88,71,190,.32); transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .cta:hover{transform:translateY(-2px)}
+  .cta:active{transform:translateY(0)}
+  .cta .sub{display:block;font-family:'Nunito';font-weight:700;font-size:.8rem;opacity:.9;margin-top:2px}
+
+  .section-title{display:flex;align-items:center;gap:8px;margin:26px 4px 12px;font-weight:800;color:var(--muted);
+    font-size:.82rem;letter-spacing:.06em;text-transform:uppercase}
+  .section-title::after{content:"";flex:1;height:2px;background:var(--line);border-radius:2px}
+
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .topic{
+    display:flex; align-items:center; gap:10px; padding:14px; border-radius:16px; text-align:left;
+    background:var(--card); box-shadow:var(--shadow-sm); border:1px solid var(--line); transition:transform .12s, border-color .12s;
+    position:relative;
+  }
+  .topic:hover{transform:translateY(-2px); border-color:var(--primary)}
+  .topic .em{font-size:1.5rem;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--primary-soft);flex:none}
+  .topic .tn{font-weight:800;font-size:.98rem;line-height:1.1}
+  .topic.now{border-color:var(--gold)}
+  .topic .tag{position:absolute;top:-8px;right:8px;background:var(--gold);color:#5a3d00;font-size:.6rem;
+    font-weight:800;padding:3px 7px;border-radius:20px;letter-spacing:.04em;box-shadow:var(--shadow-sm)}
+
+  .tips{margin-top:18px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow-sm)}
+  .tips summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:800;color:var(--primary-d);display:flex;align-items:center;gap:8px}
+  .tips summary::-webkit-details-marker{display:none}
+  .tips[open] summary{border-bottom:1px solid var(--line)}
+  .tips .body{padding:6px 18px 16px}
+  .tips li{margin:10px 0;color:var(--ink);font-weight:600;line-height:1.4}
+
+  /* Drill */
+  .drillhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .back{padding:9px 14px;border-radius:12px;background:var(--card);box-shadow:var(--shadow-sm);border:1px solid var(--line);
+    font-weight:800;color:var(--muted);font-size:.9rem}
+  .dots{display:flex;gap:7px}
+  .dot{width:11px;height:11px;border-radius:50%;background:var(--line);transition:.2s}
+  .dot.done{background:var(--mint)}
+  .dot.cur{background:var(--primary);transform:scale(1.25)}
+  .dot.miss{background:var(--coral)}
+
+  .qcard{padding:26px 22px; text-align:center}
+  .qtopic{font-weight:800;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);margin-bottom:14px}
+  .qvisual{margin:0 auto 18px;display:flex;justify-content:center}
+  .qtext{font-family:'Baloo 2';font-weight:700;font-size:1.9rem;line-height:1.25;margin-bottom:6px;word-spacing:2px}
+  .qtext .blank{display:inline-block;min-width:34px;border-bottom:4px solid var(--primary);margin:0 4px;color:var(--primary)}
+  .qtext b{color:var(--primary-d)}
+  .qtext .hl{color:#8a5a00;background:var(--gold-soft);border-radius:8px;padding:2px 8px;font-weight:800}
+
+  .answer{margin-top:22px}
+  input.ans{
+    width:100%; text-align:center; font-family:'Baloo 2'; font-weight:700; font-size:2rem; color:var(--ink);
+    padding:14px; border:3px solid var(--primary-soft); border-radius:18px; outline:none; background:#fff;
+  }
+  input.ans:focus{border-color:var(--primary)}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .choice{padding:18px;border-radius:16px;background:#fff;border:3px solid var(--primary-soft);
+    font-family:'Baloo 2';font-weight:700;font-size:1.5rem;color:var(--ink);transition:.12s}
+  .choice:hover{border-color:var(--primary);transform:translateY(-2px)}
+  .choice.dim{opacity:.4;pointer-events:none}
+  .choice.right{border-color:var(--mint);background:var(--mint-soft)}
+  .cmp{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .cmp .choice{font-size:2rem}
+
+  .submit{width:100%;margin-top:16px;padding:16px;border-radius:16px;color:#fff;font-family:'Baloo 2';
+    font-weight:700;font-size:1.15rem;background:linear-gradient(140deg,var(--primary),var(--primary-d));box-shadow:0 10px 22px rgba(88,71,190,.28)}
+  .hintbtn{width:100%;margin-top:10px;padding:12px;border-radius:14px;background:var(--gold-soft);color:#946200;font-weight:800;font-size:.92rem}
+
+  .fb{margin-top:16px;padding:16px 18px;border-radius:16px;font-weight:700;line-height:1.4;text-align:left;animation:pop .3s ease}
+  .fb.correct{background:var(--mint-soft);color:#0f7355}
+  .fb.gentle{background:var(--coral-soft);color:#b64a2b}
+  .fb .head{font-family:'Baloo 2';font-size:1.2rem;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .fb .hint{font-weight:600;color:var(--ink);opacity:.85;font-size:.95rem;margin-top:6px}
+  .next{width:100%;margin-top:14px;padding:16px;border-radius:16px;color:#fff;font-family:'Baloo 2';font-weight:700;font-size:1.15rem;
+    background:linear-gradient(140deg,var(--mint),#26a884);box-shadow:0 10px 22px rgba(38,168,132,.28)}
+
+  /* Done */
+  .done{padding:32px 24px;text-align:center}
+  .done .burst{font-size:3.4rem;animation:pop .4s ease}
+  .done h2{font-size:1.9rem;margin:8px 0 4px}
+  .done p{color:var(--muted);font-weight:700;margin:0 0 6px}
+  .scorepill{display:inline-block;margin:14px 0;padding:12px 22px;border-radius:40px;background:var(--gold-soft);color:#946200;
+    font-family:'Baloo 2';font-weight:700;font-size:1.4rem}
+  .again{display:flex;gap:10px;margin-top:10px}
+  .again button{flex:1;padding:15px;border-radius:16px;font-family:'Baloo 2';font-weight:700;font-size:1.05rem}
+  .again .p{color:#fff;background:linear-gradient(140deg,var(--primary),var(--primary-d));box-shadow:var(--shadow-sm)}
+  .again .s{color:var(--primary-d);background:var(--primary-soft)}
+
+  .footer{text-align:center;margin-top:26px;color:var(--muted);font-size:.78rem;font-weight:600}
+
+  @keyframes pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+  .starpop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-size:4rem;pointer-events:none;animation:starfly .9s ease forwards;z-index:50}
+  @keyframes starfly{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}30%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}100%{transform:translate(-50%,-140%) scale(.9);opacity:0}}
+
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+  @media (max-width:380px){.qtext{font-size:1.6rem}.grid{gap:8px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ---------- helpers ---------- */
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[R(0,a.length-1)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const commas=n=>Number(n).toLocaleString('en-US');
+const money=c=>'$'+(c/100).toFixed(2);
+const el=(html)=>{const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstChild;};
+
+/* ---------- storage (persists progress across sessions) ---------- */
+const store={
+  data:{stars:0,streak:0,lastDate:null,name:'',stage:1},
+  async load(){try{const r=await window.storage.get('mathbuddy');if(r&&r.value)this.data={...this.data,...JSON.parse(r.value)};}catch(e){}},
+  async save(){try{await window.storage.set('mathbuddy',JSON.stringify(this.data));}catch(e){}}
+};
+
+/* ---------- visuals ---------- */
+function fractionBar(n,m){
+  const W=280,H=48,pad=2,seg=(W-pad*2)/n;let r='';
+  for(let i=0;i<n;i++){const x=pad+i*seg;r+=`<rect x="${x}" y="2" width="${seg}" height="${H-4}" fill="${i<m?'var(--primary)':'#fff'}" stroke="var(--primary)" stroke-width="2"/>`;}
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:280px" role="img" aria-label="fraction bar">${r}</svg>`;
+}
+function dotsSet(total,shaded){
+  const rad=15,gap=10,W=total*(2*rad+gap)+8,H=2*rad+8;let c='';
+  for(let i=0;i<total;i++){const x=rad+4+i*(2*rad+gap);c+=`<circle cx="${x}" cy="${rad+4}" r="${rad}" fill="${i<shaded?'var(--gold)':'#fff'}" stroke="var(--primary)" stroke-width="2"/>`;}
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${Math.min(W,320)}px" role="img" aria-label="set of circles">${c}</svg>`;
+}
+
+/* ---------- problem generators ---------- */
+const PLACES=['ones','tens','hundreds','thousands','ten thousands','hundred thousands'];
+
+function genPlaceValue(){
+  const len=R(4,6);let d=[R(1,9)];for(let i=1;i<len;i++)d.push(R(0,9));
+  let cands=[];for(let p=0;p<len;p++)if(d[len-1-p]!==0)cands.push(p);
+  const place=pick(cands),dig=d[len-1-place],val=dig*Math.pow(10,place),num=Number(d.join(''));
+  return{type:'input',q:`In ${commas(num)}, what is the value of the digit in the <b>${PLACES[place]}</b> place?`,answer:val,
+    hint:`The digit in the ${PLACES[place]} place is ${dig}, so its value is ${dig} × ${commas(Math.pow(10,place))} = ${commas(val)}.`};
+}
+function genCompare(){
+  const len=R(3,5),mk=()=>{let s=[R(1,9)];for(let i=1;i<len;i++)s.push(R(0,9));return Number(s.join(''));};
+  let a=mk(),b=mk();if(R(1,6)===1)b=a;const ans=a>b?'>':a<b?'<':'=';
+  return{type:'compare',q:`Compare: ${commas(a)} <span class="blank">?</span> ${commas(b)}`,answer:ans,
+    hint:ans==='='?`Both numbers are the same, so they are equal.`:`Compare digits from the left. ${commas(a)} is ${ans==='>'?'greater':'less'} than ${commas(b)}.`};
+}
+function genOrder(){
+  const len=R(3,4),mk=()=>{let s=[R(1,9)];for(let i=1;i<len;i++)s.push(R(0,9));return Number(s.join(''));};
+  let set=new Set();while(set.size<4)set.add(mk());const arr=[...set];
+  const largest=R(0,1)===0,target=largest?Math.max(...arr):Math.min(...arr);
+  return{type:'choice',q:`Which number is the <b>${largest?'largest':'smallest'}</b>?`,choices:shuffle(arr.map(commas)),answer:commas(target),
+    hint:`Line them up by place value. ${commas(target)} is the ${largest?'largest':'smallest'}.`};
+}
+function genRound(){
+  const place=pick([10,100,1000]),name=place===10?'ten':place===100?'hundred':'thousand';
+  const num=R(place===1000?1200:130,9899),rounded=Math.round(num/place)*place;
+  return{type:'input',q:`Round ${commas(num)} to the nearest <b>${name}</b>.`,answer:rounded,
+    hint:`Look at the digit just to the right of the ${name}s place to decide up or down. ${commas(num)} rounds to ${commas(rounded)}.`};
+}
+function genDecimalConvert(){
+  if(R(0,1)===0){const t=R(1,9);return{type:'input',q:`Write <b>${t}/10</b> as a decimal.`,answer:t/10,dec:true,
+    hint:`${t}/10 means ${t} tenths, written as 0.${t}.`};}
+  const h=R(11,99);return{type:'input',q:`Write <b>${h}/100</b> as a decimal.`,answer:h/100,dec:true,
+    hint:`${h}/100 means ${h} hundredths, written as ${(h/100).toFixed(2)}.`};
+}
+function genDecimalCompare(){
+  let a=R(1,99)/100,b=R(1,99)/100;if(R(1,6)===1)b=a;const ans=a>b?'>':a<b?'<':'=';
+  return{type:'compare',q:`Compare: ${a.toFixed(2)} <span class="blank">?</span> ${b.toFixed(2)}`,answer:ans,
+    hint:ans==='='?`They are equal.`:`Compare the tenths first, then the hundredths. ${a.toFixed(2)} is ${ans==='>'?'greater':'less'}.`};
+}
+function genMoneyAdd(){const a=R(150,9000),b=R(150,9000),s=a+b;
+  return{type:'input',q:`Add: ${money(a)} + ${money(b)} = ?`,answer:s/100,dec:true,money:true,
+    hint:`Line up the decimal points, then add. ${money(a)} + ${money(b)} = ${money(s)}.`};}
+function genMoneyChange(){const paidBill=pick(['five','ten','twenty']),paid=BILLS[paidBill].v,cost=R(105,paid-15),ch=paid-cost;
+  return{type:'input',visual:billRow([paidBill]),q:`Something costs ${money(cost)}. You pay with a ${BILLS[paidBill].label} bill. How much change? (in dollars)`,answer:ch/100,dec:true,money:true,
+    hint:`Change = ${money(paid)} − ${money(cost)} = ${money(ch)}.`};}
+function genMoneyCount(){const bill=pick([20,50,100]),nb=R(2,5),coin=pick([1,5,10]),nc=R(2,6),total=bill*nb+coin*nc;
+  return{type:'input',q:`Count the money: ${nb} × ₱${bill} bills and ${nc} × ₱${coin} coins. Total in pesos?`,answer:total,
+    hint:`${nb}×₱${bill} = ₱${bill*nb}, and ${nc}×₱${coin} = ₱${coin*nc}. Together that is ₱${total}.`};}
+function genAdd(big){const a=big?R(1200,89999):R(24,899),b=big?R(1200,89999):R(24,899);
+  return{type:'input',q:`${commas(a)} + ${commas(b)} = ?`,answer:a+b,
+    hint:`Add the ones first, then tens, then hundreds — carry over when a column reaches 10. ${commas(a)} + ${commas(b)} = ${commas(a+b)}.`};}
+function genSub(big){let a,b;if(big){a=R(2400,90000);b=R(1100,a-200);}else{a=R(140,900);b=R(24,a-15);}
+  return{type:'input',q:`${commas(a)} − ${commas(b)} = ?`,answer:a-b,
+    hint:`Subtract column by column, borrowing when the top digit is smaller. ${commas(a)} − ${commas(b)} = ${commas(a-b)}.`};}
+function genSubZeros(){const a=pick([1000,2000,3000,4000,5000,6000,10000]),b=R(120,a-120);
+  return{type:'input',q:`${commas(a)} − ${commas(b)} = ?`,answer:a-b,
+    hint:`Borrowing across zeros turns each 0 into 9 as you rename. ${commas(a)} − ${commas(b)} = ${commas(a-b)}.`};}
+function genEstimate(){
+  let a=R(150,850),b=R(150,850);const op=pick(['+','−']);if(op==='−'&&b>a)[a,b]=[b,a];
+  const ra=Math.round(a/100)*100,rb=Math.round(b/100)*100,est=op==='+'?ra+rb:ra-rb;
+  let set=new Set([est]);[est+100,est-100,est+200].forEach(x=>{if(x>0)set.add(x);});
+  let arr=[...set];while(arr.length<4){arr.push(est+R(1,3)*100);arr=[...new Set(arr)];}
+  return{type:'choice',q:`Estimate ${a} ${op} ${b} by rounding each number to the nearest hundred.`,
+    choices:shuffle(arr.slice(0,4).map(String)),answer:String(est),
+    hint:`${a} rounds to ${ra}, ${b} rounds to ${rb}. ${ra} ${op} ${rb} = ${est}.`};
+}
+function fracSumChoices(num,den){const s=new Set([`${num}/${den}`]);[num+1,num-1,num+2].forEach(x=>{if(x>=0&&x<=den&&s.size<4)s.add(`${x}/${den}`);});let a=[...s];while(a.length<4){a.push(`${R(0,den)}/${den}`);a=[...new Set(a)];}return a.slice(0,4);}
+function fracIdChoices(m,n){const s=new Set([`${m}/${n}`]);[`${Math.max(1,m-1)}/${n}`,`${Math.min(n-1,m+1)}/${n}`,`${n-m}/${n}`].forEach(c=>{if(s.size<4)s.add(c);});let a=[...s];while(a.length<4){a.push(`${R(1,n-1)}/${n}`);a=[...new Set(a)];}return a.slice(0,4);}
+function genFracBar(){const n=pick([2,3,4,5,6,8]),m=R(1,n-1);
+  return{type:'choice',visual:fractionBar(n,m),q:`What fraction of the bar is shaded?`,choices:shuffle(fracIdChoices(m,n)),answer:`${m}/${n}`,
+    hint:`${m} out of ${n} equal parts are shaded, so it is ${m}/${n}.`};}
+function genFracSet(){const t=R(4,7),sh=R(1,t-1);
+  return{type:'choice',visual:dotsSet(t,sh),q:`What fraction of the circles are colored?`,choices:shuffle(fracIdChoices(sh,t)),answer:`${sh}/${t}`,
+    hint:`${sh} of the ${t} circles are colored, so it is ${sh}/${t}.`};}
+function genFracCompare(){const den=pick([3,4,5,6,8]);let a=R(1,den-1),b=R(1,den-1);if(R(1,5)===1)b=a;const ans=a>b?'>':a<b?'<':'=';
+  return{type:'compare',q:`Compare: ${a}/${den} <span class="blank">?</span> ${b}/${den}`,answer:ans,
+    hint:ans==='='?`Same fraction — they are equal.`:`Same denominator, so just compare the top numbers. ${a}/${den} is ${ans==='>'?'greater':'less'}.`};}
+function genFracAddSub(){const den=pick([4,5,6,8,10]);
+  if(R(0,1)===0){const a=R(1,den-1),b=R(1,den-a),num=a+b;
+    return{type:'choice',q:`${a}/${den} + ${b}/${den} = ?`,choices:shuffle(fracSumChoices(num,den)),answer:`${num}/${den}`,
+      hint:`Add the top numbers, keep the bottom the same: ${a} + ${b} = ${num}, so ${num}/${den}.`};}
+  const a=R(2,den-1),b=R(1,a-1),num=a-b;
+  return{type:'choice',q:`${a}/${den} − ${b}/${den} = ?`,choices:shuffle(fracSumChoices(num,den)),answer:`${num}/${den}`,
+    hint:`Subtract the top numbers, keep the bottom the same: ${a} − ${b} = ${num}, so ${num}/${den}.`};}
+function genFracPart(){const den=pick([2,3,4,5]),whole=den*R(2,6),ans=whole/den;
+  return{type:'input',q:`What is 1/${den} of ${whole}?`,answer:ans,
+    hint:`Split ${whole} into ${den} equal groups: ${whole} ÷ ${den} = ${ans}.`};}
+function genMult(focus){let a,b;if(focus==='11'){a=11;b=R(2,12);}else if(focus==='12'){a=12;b=R(2,12);}else{a=R(2,12);b=R(2,12);}if(R(0,1))[a,b]=[b,a];
+  return{type:'input',q:`${a} × ${b} = ?`,answer:a*b,hint:`${a} × ${b} means ${a} groups of ${b}, which is ${a*b}.`};}
+function genDiv(){const b=R(2,12),q=R(2,12),a=b*q;
+  return{type:'input',q:`${a} ÷ ${b} = ?`,answer:q,hint:`Ask: ${b} times what equals ${a}? Since ${b} × ${q} = ${a}, the answer is ${q}.`};}
+function genMissing(){const a=R(2,12),b=R(2,12),p=a*b;
+  if(R(0,1))return{type:'input',q:`<span class="blank">?</span> × ${b} = ${p}`,answer:a,hint:`What times ${b} gives ${p}? ${a} × ${b} = ${p}.`};
+  return{type:'input',q:`${a} × <span class="blank">?</span> = ${p}`,answer:b,hint:`${a} times what gives ${p}? ${a} × ${b} = ${p}.`};}
+
+/* ---------- number words & readiness (Weeks 1–2) ---------- */
+const ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function under1000(n){let s='';if(n>=100){s+=ONES[Math.floor(n/100)]+' hundred';n%=100;if(n)s+=' ';}if(n>=20){s+=TENS[Math.floor(n/10)];if(n%10)s+='-'+ONES[n%10];}else if(n>0)s+=ONES[n];return s;}
+function numToWords(n){if(n===0)return'zero';let s='';if(n>=1000){s+=under1000(Math.floor(n/1000))+' thousand';n%=1000;if(n)s+=', ';}if(n>0)s+=under1000(n);return s;}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function genNumberWord(){
+  const n=R(1000,9899),words=numToWords(n),set=new Set([n]);
+  while(set.size<4){const d=String(n).split('');d[R(0,d.length-1)]=String(R(0,9));const c=Number(d.join(''));if(c>=1000)set.add(c);}
+  return{type:'choice',q:`Which number is <b>${cap(words)}</b>?`,choices:shuffle([...set].map(commas)),answer:commas(n),
+    hint:`${cap(words)} is written as ${commas(n)}.`};
+}
+function genPattern(){
+  const step=pick([2,3,4,5,10,25,50,100]),start=R(1,9)*step,seq=[start,start+step,start+step*2,start+step*3],ans=start+step*4;
+  return{type:'input',q:`What comes next?  ${seq.map(commas).join(', ')}, <span class="blank">?</span>`,answer:ans,
+    hint:`The numbers go up by ${step} each time, so after ${commas(seq[3])} comes ${commas(ans)}.`};
+}
+function genEasyAdd(){const a=R(6,49),b=R(6,49);return{type:'input',q:`${a} + ${b} = ?`,answer:a+b,hint:`Count on from ${a}: ${a} + ${b} = ${a+b}.`};}
+function genEasySub(){const a=R(20,99),b=R(5,a-3);return{type:'input',q:`${a} − ${b} = ?`,answer:a-b,hint:`${a} − ${b} = ${a-b}. Check it: ${a-b} + ${b} = ${a}.`};}
+
+/* ---------- US coins & dollar money (with pictures) ---------- */
+const COINS={
+  penny:{v:1,label:'1¢',name:'Penny',plural:'pennies',color:'#C77B3B',edge:'#8a5124',r:20},
+  nickel:{v:5,label:'5¢',name:'Nickel',plural:'nickels',color:'#B9BCC2',edge:'#8b8e94',r:23},
+  dime:{v:10,label:'10¢',name:'Dime',plural:'dimes',color:'#C7CAD0',edge:'#9598a0',r:16},
+  quarter:{v:25,label:'25¢',name:'Quarter',plural:'quarters',color:'#BFC2C8',edge:'#8f9299',r:26},
+};
+const COIN_KEYS=['penny','nickel','dime','quarter'];
+function coinSVG(type){
+  const c=COINS[type],r=c.r,cx=r+3,cy=r+3,W=r*2+6,H=r*2+6;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${c.name}">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="${c.color}" stroke="${c.edge}" stroke-width="3"/>
+    <circle cx="${cx}" cy="${cy}" r="${r-4}" fill="none" stroke="${c.edge}" stroke-width="1" opacity=".45"/>
+    <text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-family="Baloo 2,sans-serif" font-weight="700" font-size="${Math.round(r*0.72)}" fill="#3a2a14">${c.label}</text>
+  </svg>`;
+}
+function coinRow(list){return `<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;max-width:320px">${list.map(coinSVG).join('')}</div>`;}
+function coinGuideHTML(){
+  const rows=COIN_KEYS.map(t=>{const c=COINS[t];return `<div style="display:flex;flex-direction:column;align-items:center;gap:3px">${coinSVG(t)}<div style="font-weight:800;font-size:.85rem">${c.name}</div><div style="color:var(--muted);font-weight:700;font-size:.78rem">${c.v}¢</div></div>`;}).join('');
+  const billrows=BILL_KEYS.map(t=>`<div>${billSVG(t)}</div>`).join('');
+  return `<details class="tips"><summary>🪙 Money guide</summary><div class="body"><div style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:14px;margin:8px 0 12px">${rows}</div><div style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:0 0 10px">${billrows}</div><p style="font-weight:700;color:var(--ink);margin:6px 0 0">Remember: <b>100 cents = $1.00</b>. The dime is the <i>smallest</i> coin, but it's worth more than a penny or a nickel!</p></div></details>`;
+}
+function describeCoins(list){const cnt={};list.forEach(t=>cnt[t]=(cnt[t]||0)+1);return COIN_KEYS.filter(t=>cnt[t]).map(t=>{const c=COINS[t],n=cnt[t];return `${n} ${n===1?c.name.toLowerCase():c.plural} (${n}×${c.v}¢)`;}).join(' + ');}
+function genCoinId(){
+  const t=pick(COIN_KEYS),c=COINS[t];
+  if(R(0,1)===0)return{type:'choice',visual:coinSVG(t),q:`What is this coin called?`,choices:shuffle(COIN_KEYS.map(k=>COINS[k].name)),answer:c.name,hint:`This is a ${c.name}. It is worth ${c.v}¢.`};
+  return{type:'choice',visual:coinSVG(t),q:`How much is this coin worth?`,choices:shuffle(['1¢','5¢','10¢','25¢']),answer:c.label,hint:`A ${c.name} is worth ${c.v} cents (${c.label}).`};
+}
+function genCoinValue(){
+  const t=pick(COIN_KEYS),c=COINS[t];
+  if(R(0,1)===0)return{type:'choice',q:`How many cents is a <b>${c.name.toLowerCase()}</b> worth?`,choices:shuffle(['1¢','5¢','10¢','25¢']),answer:c.label,hint:`A ${c.name.toLowerCase()} is worth ${c.v} cents.`};
+  return{type:'choice',q:`Which coin is worth <b>${c.v}¢</b>?`,choices:shuffle(COIN_KEYS.map(k=>COINS[k].name)),answer:c.name,hint:`${c.v} cents is a ${c.name}.`};
+}
+function genCoinCount(){
+  const kinds=shuffle(COIN_KEYS).slice(0,R(2,3));let list=[],total=0;
+  kinds.forEach(k=>{const n=R(1,4);for(let i=0;i<n;i++){list.push(k);total+=COINS[k].v;}});
+  list=shuffle(list);
+  return{type:'input',visual:coinRow(list),q:`How much money is this? (in cents)`,answer:total,hint:`${describeCoins(list)} = ${total}¢.`};
+}
+function dollarChoices(cents){const right='$'+(cents/100).toFixed(2);const s=new Set([right]);[cents+10,Math.abs(cents-10),cents+5].forEach(x=>{if(x>0&&s.size<4)s.add('$'+(x/100).toFixed(2));});let a=[...s];while(a.length<4){a.push('$'+(R(1,99)/100).toFixed(2));a=[...new Set(a)];}return a.slice(0,4);}
+function genCentsDollars(){
+  const m=R(0,2);
+  if(m===0)return{type:'choice',q:`How many cents are in <b>one dollar</b>?`,choices:shuffle(['10¢','50¢','100¢','1000¢']),answer:'100¢',hint:`There are 100 cents in $1.00.`};
+  if(m===1){const c=pick([25,50,75,10,20,60,40,90,35,15]);return{type:'choice',q:`Write <b>${c}¢</b> as dollars.`,choices:shuffle(dollarChoices(c)),answer:'$'+(c/100).toFixed(2),hint:`${c} cents = $${(c/100).toFixed(2)}, because 100 cents make a dollar.`};}
+  const d=pick([25,50,75,10,5,30,60,90]);return{type:'input',q:`How many cents is <b>$${(d/100).toFixed(2)}</b>?`,answer:d,hint:`$${(d/100).toFixed(2)} = ${d} cents.`};
+}
+
+/* ---------- US bills (paper money) ---------- */
+const BILLS={one:{v:100,label:'$1'},five:{v:500,label:'$5'},ten:{v:1000,label:'$10'},twenty:{v:2000,label:'$20'}};
+const BILL_KEYS=['one','five','ten','twenty'];
+function billSVG(type){const b=BILLS[type],W=90,H=44;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${b.label} bill">
+    <rect x="2" y="2" width="${W-4}" height="${H-4}" rx="7" fill="#CFE9D6" stroke="#2E7D4F" stroke-width="2.5"/>
+    <circle cx="${W/2}" cy="${H/2}" r="13" fill="#BADFC5" stroke="#2E7D4F" stroke-width="1.4"/>
+    <text x="9" y="15" font-family="Baloo 2,sans-serif" font-weight="700" font-size="11" fill="#1f5c3a">${b.label}</text>
+    <text x="${W-9}" y="${H-8}" text-anchor="end" font-family="Baloo 2,sans-serif" font-weight="700" font-size="11" fill="#1f5c3a">${b.label}</text>
+    <text x="${W/2}" y="${H/2}" text-anchor="middle" dominant-baseline="central" font-family="Baloo 2,sans-serif" font-weight="700" font-size="13" fill="#1f5c3a">${b.label}</text>
+  </svg>`;}
+function describeBills(list){const cnt={};list.forEach(t=>cnt[t]=(cnt[t]||0)+1);return BILL_KEYS.filter(t=>cnt[t]).map(t=>`${cnt[t]} × ${BILLS[t].label}`).join(' + ');}
+function billRow(list){return `<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;max-width:340px">${list.map(billSVG).join('')}</div>`;}
+function genBillCount(){
+  const kinds=shuffle(BILL_KEYS).slice(0,R(2,3));let list=[],total=0;
+  kinds.forEach(k=>{const n=R(1,3);for(let i=0;i<n;i++){list.push(k);total+=BILLS[k].v;}});
+  list=shuffle(list);
+  return{type:'input',visual:billRow(list),q:`How much money is this? (in dollars)`,answer:total/100,money:true,
+    hint:`${describeBills(list)} = $${(total/100).toFixed(2)}.`};
+}
+function genMoneyTotal(){
+  const bk=shuffle(BILL_KEYS).slice(0,R(1,2));let bills=[],bt=0;
+  bk.forEach(k=>{const n=R(1,2);for(let i=0;i<n;i++){bills.push(k);bt+=BILLS[k].v;}});
+  const ck=shuffle(COIN_KEYS).slice(0,R(1,2));let coins=[],ct=0;
+  ck.forEach(k=>{const n=R(1,3);for(let i=0;i<n;i++){coins.push(k);ct+=COINS[k].v;}});
+  const total=bt+ct;
+  const vis=`<div style="display:flex;flex-direction:column;gap:8px;align-items:center"><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:340px">${bills.map(billSVG).join('')}</div><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:320px">${coins.map(coinSVG).join('')}</div></div>`;
+  return{type:'input',visual:vis,q:`How much money is this? (in dollars)`,answer:total/100,money:true,dec:true,
+    hint:`${describeBills(bills)} = $${(bt/100).toFixed(2)}, and ${describeCoins(coins)} = ${ct}¢. Together that's $${(total/100).toFixed(2)}.`};
+}
+
+/* ---------- place vs value ---------- */
+function pvPick(){const len=R(4,6);let d=[R(1,9)];for(let i=1;i<len;i++)d.push(R(0,9));let cands=[];for(let p=0;p<len;p++)if(d[len-1-p]!==0)cands.push(p);const place=pick(cands),dig=d[len-1-place];return{num:Number(d.join('')),place,dig,val:dig*Math.pow(10,place),len};}
+function numHtmlHighlight(num,place){const s=String(num),t=s.length-1-place;let out='';for(let i=0;i<s.length;i++){const fr=s.length-1-i;out+=(i===t)?`<span class="hl">${s[i]}</span>`:s[i];if(fr>0&&fr%3===0)out+=',';}return out;}
+function pv4(list){let a=[];for(const x of list)if(!a.includes(x))a.push(x);return a.slice(0,4);}
+function genPlaceChoice(){const {num,place,dig,val}=pvPick();const opts=pv4([PLACES[place],commas(val),String(dig),PLACES[(place+1)%6],PLACES[(place+2)%6]]);
+  return{type:'choice',q:`What <b>place</b> is the highlighted digit in?<br>${numHtmlHighlight(num,place)}`,choices:shuffle(opts),answer:PLACES[place],
+    hint:`<b>Value</b> is how much it's worth (${commas(val)}). <b>Place</b> is where it sits — here, the ${PLACES[place]} place.`};}
+function genValueChoice(){const {num,place,dig,val}=pvPick();const other=commas(dig*Math.pow(10,(place>0?place-1:place+1)));const opts=pv4([commas(val),String(dig),PLACES[place],other,String(dig*10)]);
+  return{type:'choice',q:`What is the <b>value</b> of the highlighted digit?<br>${numHtmlHighlight(num,place)}`,choices:shuffle(opts),answer:commas(val),
+    hint:`<b>Place</b> is where it sits (${PLACES[place]}). <b>Value</b> is how much it's worth: ${dig} × ${commas(Math.pow(10,place))} = ${commas(val)}.`};}
+function genValueHL(){const {num,place,dig,val}=pvPick();
+  return{type:'input',q:`What is the <b>value</b> of the highlighted digit?<br>${numHtmlHighlight(num,place)}`,answer:val,
+    hint:`The highlighted digit is ${dig} in the ${PLACES[place]} place, so its value is ${dig} × ${commas(Math.pow(10,place))} = ${commas(val)}.`};}
+
+/* ---------- topics & stages ---------- */
+const TOPICS={
+  numberwords:{name:'Number Words',emoji:'✏️',gens:[genNumberWord]},
+  patterns:{name:'Number Patterns',emoji:'🪜',gens:[genPattern]},
+  factsadd:{name:'Add Facts',emoji:'🧮',gens:[genEasyAdd]},
+  factssub:{name:'Subtract Facts',emoji:'🧩',gens:[genEasySub]},
+  placevalue:{name:'Place Value',emoji:'🔢',gens:[genPlaceValue,genCompare,genOrder]},
+  placevsvalue:{name:'Place vs Value',emoji:'🔎',gens:[genPlaceChoice,genValueChoice,genValueHL]},
+  rounding:{name:'Rounding',emoji:'🎯',gens:[genRound]},
+  decimals:{name:'Decimals',emoji:'🔟',gens:[genDecimalConvert,genDecimalCompare]},
+  money:{name:'Money',emoji:'💰',gens:[genCoinId,genCoinValue,genCoinCount,genBillCount,genMoneyTotal,genCentsDollars,genMoneyChange]},
+  addition:{name:'Addition',emoji:'➕',gens:[()=>genAdd(false),()=>genAdd(true),genMoneyAdd]},
+  subtraction:{name:'Subtraction',emoji:'➖',gens:[()=>genSub(false),()=>genSub(true),genSubZeros]},
+  estimation:{name:'Estimation',emoji:'📏',gens:[genEstimate]},
+  fractions:{name:'Fractions',emoji:'🍕',gens:[genFracBar,genFracSet,genFracCompare,genFracAddSub,genFracPart]},
+  multiplication:{name:'Multiplication',emoji:'✖️',gens:[genMult,genMult,()=>genMult('11'),()=>genMult('12')]},
+  division:{name:'Division',emoji:'➗',gens:[genDiv,genMissing]},
+};
+const STAGES=[
+  {label:'Weeks 1–2 · Warm-Up & Review',topics:['numberwords','patterns','factsadd','factssub']},
+  {label:'Weeks 3–4 · Place Value, Decimals & Money',topics:['placevalue','placevsvalue','rounding','decimals','money']},
+  {label:'Weeks 5–6 · Addition & Subtraction',topics:['addition','subtraction','estimation']},
+  {label:'Weeks 7–8 · Fractions',topics:['fractions']},
+  {label:'Weeks 8–9 · Multiplication & Division',topics:['multiplication','division']},
+];
+const BADGES=[{at:20,e:'🌱'},{at:40,e:'⭐'},{at:70,e:'🏅'},{at:110,e:'🚀'},{at:160,e:'🌈'},{at:220,e:'👑'}];
+
+function makeProblem(key){const g=pick(TOPICS[key].gens);const p=g();p.topicName=TOPICS[key].name;return p;}
+function buildMix(stageId,count){
+  const cur=STAGES[stageId].topics;let earlier=[];for(let i=0;i<stageId;i++)earlier=earlier.concat(STAGES[i].topics);
+  const out=[];for(let i=0;i<count;i++){const usePrev=earlier.length&&Math.random()<0.4;out.push(makeProblem(pick(usePrev?earlier:cur)));}return out;
+}
+function check(p,val){
+  if(p.type==='compare'||p.type==='choice')return val===String(p.answer);
+  const n=parseFloat(String(val).replace(/[₱,\s]/g,''));if(isNaN(n))return false;
+  return Math.abs(n-p.answer)<(p.dec?0.005:0.0001);
+}
+
+/* ---------- messages ---------- */
+const YES=['Yes! 🌟','Nice work!','You got it!','Beautiful!',"That's right! 💛",'Look at you go!','Exactly right!','Brilliant!'];
+const RETRY=["Almost — take another look 💛","So close! Try once more.","Good thinking — try again 💛","Not yet, and that's okay. Give it another go."];
+const REVEAL=["Let's learn this one together 💛","No worries — here's how it works.","Good try! Here's the idea.","This one's tricky — watch this."];
+
+/* ---------- app / screens ---------- */
+const app=document.getElementById('app');
+let session=null;
+
+function nextBadge(){for(const b of BADGES)if(store.data.stars<b.at)return b;return null;}
+
+function renderHome(){
+  session=null;
+  const nb=nextBadge();
+  const toNext=nb?nb.at-store.data.stars:0;
+  const earned=BADGES.filter(b=>store.data.stars>=b.at).map(b=>`<span>${b.e}</span>`).join('');
+  const locked=BADGES.filter(b=>store.data.stars<b.at).map(b=>`<span class="locked">${b.e}</span>`).join('');
+  const hi=store.data.name?`Hi ${store.data.name}!`:'Hi there!';
+
+  app.innerHTML='';
+  app.append(el(`
+   <div>
+    <div class="topbar">
+      <div class="logo">🦉</div>
+      <div class="brand">Math Buddy<small>Daily drills · Grade 4</small></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="big">🌟 ${store.data.stars}</div><div class="lab">Stars</div></div>
+      <div class="stat"><div class="big">🔥 ${store.data.streak}</div><div class="lab">Day streak</div></div>
+      <div class="stat"><div class="big" style="font-size:1.1rem;font-family:Nunito;font-weight:800;color:var(--muted)">${nb?toNext+' to go':'Maxed!'}</div><div class="stickers">${earned}${locked}</div></div>
+    </div>
+
+    <div class="card greeting">
+      <h2>${hi}</h2>
+      <p>Ready for today's practice? A little bit each day makes math feel easy. 💛</p>
+      <div class="field">
+        <label class="f" for="stage">Where are you this week?</label>
+        <select class="stage" id="stage">${STAGES.map((s,i)=>`<option value="${i}" ${i===store.data.stage?'selected':''}>${s.label}</option>`).join('')}</select>
+      </div>
+      <div class="field">
+        <label class="f" for="nm">Your name (optional)</label>
+        <input class="name" id="nm" placeholder="Type your name" value="${store.data.name||''}" maxlength="16"/>
+      </div>
+      <button class="cta" id="startmix">Start Daily Mix <span class="sub">8 questions · about 10 minutes</span></button>
+    </div>
+
+    <div class="section-title">Or pick one skill</div>
+    <div class="grid" id="grid"></div>
+
+    <details class="tips">
+      <summary>💛 You've got this!</summary>
+      <div class="body"><ul>
+        <li><b>Take your time.</b> There's no clock rushing you. Slow and steady is perfect.</li>
+        <li><b>Mistakes help you grow.</b> Every time you fix one, your brain gets a little stronger. 💪</li>
+        <li><b>Stuck? Just peek.</b> Tap "💡 Show me how" any time — that's being smart, not giving up.</li>
+        <li><b>One question at a time.</b> You only have to think about the one right in front of you.</li>
+        <li><b>Be proud of trying.</b> Showing up today already makes you braver at math. 🌟</li>
+      </ul></div>
+    </details>
+    ${coinGuideHTML()}
+
+    <div class="footer">Progress saves automatically on this device.</div>
+   </div>`));
+
+  const grid=document.getElementById('grid');
+  const curTopics=STAGES[store.data.stage].topics;
+  Object.keys(TOPICS).forEach(key=>{
+    const t=TOPICS[key];const now=curTopics.includes(key);
+    const b=el(`<button class="topic ${now?'now':''}">${now?'<span class="tag">This week</span>':''}<span class="em">${t.emoji}</span><span class="tn">${t.name}</span></button>`);
+    b.onclick=()=>startSession(Array.from({length:8},()=>makeProblem(key)),t.name);
+    grid.append(b);
+  });
+
+  document.getElementById('stage').onchange=e=>{store.data.stage=+e.target.value;store.save();renderHome();};
+  document.getElementById('nm').onchange=e=>{store.data.name=e.target.value.trim().slice(0,16);store.save();};
+  document.getElementById('startmix').onclick=()=>{
+    const nm=document.getElementById('nm').value.trim().slice(0,16);
+    if(nm!==store.data.name){store.data.name=nm;store.save();}
+    startSession(buildMix(store.data.stage,8),'Daily Mix');
+  };
+}
+
+function startSession(items,title){
+  session={items,idx:0,title,correctFirstTry:0,locked:false};
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const p=session.items[session.idx];session.locked=false;
+  const dots=session.items.map((it,i)=>{
+    let c='dot';if(i<session.idx)c+=it._wrong?' miss':' done';else if(i===session.idx)c+=' cur';
+    return `<span class="${c}"></span>`;}).join('');
+
+  app.innerHTML='';
+  app.append(el(`
+   <div>
+    <div class="drillhead">
+      <button class="back" id="back">← Home</button>
+      <div class="dots">${dots}</div>
+    </div>
+    <div class="card qcard">
+      <div class="qtopic">${p.topicName||session.title}</div>
+      ${p.visual?`<div class="qvisual">${p.visual}</div>`:''}
+      <div class="qtext">${p.q}</div>
+      <div class="answer" id="answer"></div>
+      <div id="fb"></div>
+    </div>
+   </div>`));
+  document.getElementById('back').onclick=renderHome;
+
+  const ansBox=document.getElementById('answer');
+  if(p.type==='input'){
+    ansBox.append(el(`<input class="ans" id="inp" inputmode="decimal" autocomplete="off" placeholder="?" />`));
+    ansBox.append(el(`<button class="submit" id="sub">Check my answer</button>`));
+    ansBox.append(el(`<button class="hintbtn" id="hint">💡 Show me how</button>`));
+    const inp=document.getElementById('inp');setTimeout(()=>inp.focus(),50);
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')handleAnswer(inp.value);});
+    document.getElementById('sub').onclick=()=>handleAnswer(inp.value);
+    document.getElementById('hint').onclick=showHintOnly;
+  } else if(p.type==='compare'){
+    const box=el(`<div class="cmp"></div>`);
+    ['<','=','>'].forEach(sym=>{const b=el(`<button class="choice">${sym}</button>`);b.onclick=()=>handleAnswer(sym,b);box.append(b);});
+    ansBox.append(box);
+    ansBox.append(el(`<button class="hintbtn" id="hint">💡 Show me how</button>`));
+    document.getElementById('hint').onclick=showHintOnly;
+  } else { // choice
+    const box=el(`<div class="choices"></div>`);
+    p.choices.forEach(ch=>{const b=el(`<button class="choice">${ch}</button>`);b.onclick=()=>handleAnswer(ch,b);box.append(b);});
+    ansBox.append(box);
+    ansBox.append(el(`<button class="hintbtn" id="hint">💡 Show me how</button>`));
+    document.getElementById('hint').onclick=showHintOnly;
+  }
+}
+
+function showHintOnly(){
+  const p=session.items[session.idx];const fb=document.getElementById('fb');
+  if(fb.querySelector('.hintline'))return;
+  fb.append(el(`<div class="fb correct hintline"><div class="hint">💡 ${p.hint}</div></div>`));
+}
+
+function handleAnswer(val,btnEl){
+  if(session.locked)return;
+  const p=session.items[session.idx];
+  if(check(p,val)){
+    session.locked=true;
+    if(!p._wrong){store.data.stars++;session.correctFirstTry++;starPop();}
+    store.save();
+    if(btnEl){btnEl.classList.add('right');}
+    showFeedback('correct',p);
+  } else {
+    p._wrong=(p._wrong||0)+1;
+    if(btnEl){btnEl.classList.add('dim');}
+    if(p._wrong>=2){session.locked=true;showFeedback('reveal',p);}
+    else{showFeedback('retry',p);}
+  }
+}
+
+function showFeedback(kind,p){
+  const fb=document.getElementById('fb');fb.innerHTML='';
+  if(kind==='correct'){
+    fb.append(el(`<div class="fb correct"><div class="head">✅ ${pick(YES)}</div></div>`));
+    addNext(fb);
+  } else if(kind==='retry'){
+    fb.append(el(`<div class="fb gentle"><div class="head">💛 ${pick(RETRY)}</div><div class="hint">Tip: ${p.hint.split('.')[0]}.</div></div>`));
+  } else { // reveal
+    let ansStr = (p.type==='choice'||p.type==='compare')?p.answer:(p.dec?(p.money?money(Math.round(p.answer*100)):p.answer):commas(p.answer));
+    fb.append(el(`<div class="fb gentle"><div class="head">💛 ${pick(REVEAL)}</div><div class="hint">The answer is <b>${ansStr}</b>. ${p.hint}</div></div>`));
+    // highlight right choice if applicable
+    if(p.type!=='input'){document.querySelectorAll('.choice').forEach(c=>{if(c.textContent.trim()===String(p.answer))c.classList.add('right');});}
+    addNext(fb);
+  }
+  // lock inputs
+  if(session.locked){
+    const inp=document.getElementById('inp');if(inp)inp.disabled=true;
+    document.querySelectorAll('.choice').forEach(c=>c.style.pointerEvents='none');
+    const sub=document.getElementById('sub');if(sub)sub.style.display='none';
+    const h=document.getElementById('hint');if(h)h.style.display='none';
+  }
+}
+function addNext(fb){
+  const last=session.idx===session.items.length-1;
+  const b=el(`<button class="next">${last?'See my stars 🌟':'Next question →'}</button>`);
+  b.onclick=()=>{if(last)renderDone();else{session.idx++;renderQuestion();}};
+  fb.append(b);setTimeout(()=>b.focus(),50);
+}
+
+function starPop(){const s=el(`<div class="starpop">⭐</div>`);document.body.append(s);setTimeout(()=>s.remove(),900);}
+
+function markPlayedToday(){
+  const today=new Date().toDateString();if(store.data.lastDate===today)return;
+  const yest=new Date(Date.now()-86400000).toDateString();
+  store.data.streak=(store.data.lastDate===yest)?store.data.streak+1:1;
+  store.data.lastDate=today;
+}
+
+function renderDone(){
+  markPlayedToday();store.save();
+  const score=session.correctFirstTry,total=session.items.length;
+  let burst,msg;
+  if(score===total){burst='🎉';msg='Perfect round! Every single one on the first try.';}
+  else if(score>=total*0.6){burst='🌟';msg='Great work today — your brain is getting stronger!';}
+  else{burst='💪';msg="You showed up and kept going. That's exactly how we get better.";}
+  const nm=store.data.name?`, ${store.data.name}`:'';
+
+  app.innerHTML='';
+  app.append(el(`
+   <div class="card done">
+     <div class="burst">${burst}</div>
+     <h2>Nice practice${nm}!</h2>
+     <p>${msg}</p>
+     <div class="scorepill">🌟 ${score} / ${total} first tries</div>
+     <p style="margin-top:8px">Total stars: <b>${store.data.stars}</b> · Streak: <b>${store.data.streak} day${store.data.streak===1?'':'s'}</b> 🔥</p>
+     <div class="again">
+       <button class="p" id="ag">Practice again</button>
+       <button class="s" id="hm">Home</button>
+     </div>
+   </div>`));
+  document.getElementById('ag').onclick=()=>{
+    const t=session.title;
+    if(t==='Daily Mix')startSession(buildMix(store.data.stage,8),'Daily Mix');
+    else{const key=Object.keys(TOPICS).find(k=>TOPICS[k].name===t);startSession(Array.from({length:8},()=>makeProblem(key)),t);}
+  };
+  document.getElementById('hm').onclick=renderHome;
+}
+
+/* ---------- boot ---------- */
+(async()=>{await store.load();renderHome();})();
+</script>
+</body>
+</html>
